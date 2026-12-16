@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Take Back Your Scroll</title>
+<meta name="claude:search" content="Modul interaktif berbahasa Indonesia untuk mengurangi doomscrolling, berisi empat misi: kenali pola, catat kebiasaan, latih kendali diri, dan evaluasi. Ada kuis, pelacak kebiasaan, rencana jika–maka, dan pengatur jeda 10 detik. Tampilan gelap-terang berwarna biru malam dan teal, seperti workbook psikoedukasi.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F6F8;--card:#fff;--ink:#12202E;--mut:#46596A;--teal:#157A7A;--onteal:#fff;--amb:#F2B84B;--cor:#C23E2A;--line:#D2DEE5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1824;--card:#16253A;--ink:#EAF1F6;--mut:#A9BBC9;--teal:#4FC3C3;--onteal:#0E1824;--cor:#FF8B76;--line:#29425C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1824;--card:#16253A;--ink:#EAF1F6;--mut:#A9BBC9;--teal:#4FC3C3;--onteal:#0E1824;--cor:#FF8B76;--line:#29425C;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:30}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,5vw,40px)}h3{font-size:18px;margin:22px 0 6px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.nav b{font-family:Sora,sans-serif;margin-right:8px;white-space:nowrap}
+.nav a{white-space:nowrap;padding:6px 12px;border-radius:99px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line)}
+.nav a.done{background:var(--teal);color:var(--onteal);border-color:var(--teal)}
+#bar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--cor);width:0}
+.hero{background:radial-gradient(900px 500px at 80% 40%,#1c4a63,transparent),#0C1626;color:#EAF1F6;padding:56px 20px 64px}
+.hero .in{max-width:960px;margin:auto;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:center}
+.hero h1{font-size:clamp(44px,9vw,84px);font-weight:800}
+.hero .t{flex:1 1 340px}.hero p{color:#C3D3DF;max-width:46ch}
+.slog{font-family:Sora,sans-serif;font-weight:600;color:#F2B84B;margin:14px 0 8px}
+.btn{font:600 15px Figtree,sans-serif;border:0;border-radius:99px;padding:12px 20px;background:var(--amb);color:#12202E;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.96)}.btn.s{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.phone{width:232px;height:400px;border-radius:36px;background:#050b14;border:7px solid #26394f;overflow:hidden;position:relative;flex:none}
+.phone::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#050b14)}
+.feed{animation:up 18s linear infinite}.paused .feed{animation-play-state:paused}
+@keyframes up{to{transform:translateY(-50%)}}
+.feed div{margin:10px;padding:12px;border-radius:14px;background:#16253A;color:#DCE7EF;font-size:13px;line-height:1.35}
+.feed div:nth-child(3n){background:#3a2230}.feed div:nth-child(3n+1){background:#1b3347}
+.note{margin-top:14px;min-height:3em;color:#F2B84B!important;font-weight:600}
+.wrap{max-width:860px;margin:auto;padding:0 20px}
+.sec{padding:56px 0;border-top:1px solid var(--line)}
+.tag{display:inline-block;background:var(--teal);color:var(--onteal);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600;margin:0 0 10px}
+.sub{color:var(--mut);max-width:62ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.grid .card{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;transition:all .15s}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--onteal);transform:scale(1.04)}
+textarea,input{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0}
+textarea:focus,input:focus,.chip:focus-visible,.btn:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.q{font-weight:600;margin-top:14px}.fb{color:var(--teal);font-weight:600;min-height:1.5em}
+.quote{font-family:Sora,sans-serif;font-size:20px;border-radius:18px;padding:22px;background:var(--amb);color:#12202E;margin:20px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}td,th{border:1px solid var(--line);padding:4px;text-align:left}td input{margin:0;border:0;background:transparent;border-radius:0;padding:6px}
+.sorc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sorc .card{margin:0;transition:box-shadow .3s,transform .3s}.sorc .on{box-shadow:0 0 0 3px var(--amb);transform:translateY(-3px)}
+@media(max-width:560px){.sorc{grid-template-columns:1fr}}
+.ring{width:130px;height:130px;position:relative;margin:10px auto}.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--cor);stroke-dasharray:289;stroke-dashoffset:289;stroke-linecap:round}
+.ring.go .fg{stroke-dashoffset:0;transition:stroke-dashoffset 10s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 34px Sora,sans-serif}
+.tl{margin:10px 0 0;padding:0;list-style:none}.tl li{padding:6px 0 6px 18px;border-left:3px solid var(--teal)}.tl b{color:var(--cor)}
+.bars div{height:12px;border-radius:9px;background:var(--teal);width:0;transition:width .8s;margin:4px 0}.bars .b{background:var(--amb)}
+.fin{margin-top:24px}.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.08)}}
+.safe{background:#0C1626;color:#EAF1F6;border-radius:18px;padding:20px;margin:24px 0}.safe a{color:#F2B84B}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}summary{cursor:pointer;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="nav"><b>Take Back Your Scroll</b><a href="#m1">Misi 1</a><a href="#m2">Misi 2</a><a href="#m3">Misi 3</a><a href="#m4">Misi 4</a><a href="#ev">Evaluasi</a><div id="bar"></div></header>
+<section class="hero"><div class="in"><div class="t">
+<h1>Take Back Your Scroll</h1>
+<div class="slog">Your Time. Your Choice. Your Control.</div>
+<p>Modul pengembangan diri untuk generasi muda. Bukan tentang berhenti scrolling, tetapi tentang belajar mengambil kendali kembali.</p>
+<p><button class="btn" id="pz">Jeda feed ini</button> <a class="btn" style="text-decoration:none;display:inline-block;background:transparent;color:#EAF1F6;border:1.5px solid #EAF1F6" href="#mulai">Mulai modul</a></p>
+<p class="note" id="nt"></p><p style="font-size:13px">Kelompok 3 · Magister Psikologi Ubaya</p></div>
+<div class="phone" id="ph" aria-hidden="true"><div class="feed" id="fd"></div></div></div></section>
+<main id="main"></main>
+<script>
+const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
+const chips=(a,m=1,k='')=>`<div class="chips" data-max="${m}" ${k}>${a.map(x=>`<button class="chip" aria-pressed="false">${x}</button>`).join('')}</div>`;
+const ta=(p,r=2)=>`<textarea rows="${r}" placeholder="${p}" aria-label="${p}"></textarea>`,inp=p=>`<input placeholder="${p}" aria-label="${p}">`;
+const sec=(id,tag,t,s,b,fin)=>`<section class="sec" id="${id}"><div class="wrap"><p class="tag">${tag}</p><h2>${t}</h2><p class="sub">${s}</p>${b}${fin?`<button class="btn fin" data-fin="${id}">Tandai misi selesai</button>`:''}</div></section>`;
+const card=(h,b)=>`<div class="card"><b>${h}</b><br>${b}</div>`;
+const FEED=['Video kecelakaan di tol, part 2','Kronologi lengkap yang katanya belum selesai','Utas: penipuan dengan korban mahasiswa','Siaran langsung akun berita lokal','Netizen saling tebak siapa yang salah','Komentar terbaru: “ternyata ada korban lagi”'];
+q('#fd').innerHTML=[...FEED,...FEED].map(t=>`<div>${t}</div>`).join('');
+q('#pz').onclick=()=>{const p=q('#ph').classList.toggle('paused');q('#nt').textContent=p?'Feed berhenti. Aplikasi tidak pernah menyediakan titik ini, jadi kamu yang membuatnya.':'';q('#pz').textContent=p?'Lanjutkan feed':'Jeda feed ini'};
+const L4=['Tidak pernah','Jarang','Kadang-kadang','Sering'];
+const quiz=[['Aku pernah membuka media sosial hanya untuk sebentar, tetapi akhirnya menghabiskan waktu lebih lama.'],['Ketika menemukan berita negatif, aku terdorong untuk mencari tahu kelanjutan ceritanya.'],['Aku pernah tetap scrolling meskipun sebenarnya ada tugas atau aktivitas lain yang harus dilakukan.'],['Aku merasa sulit berhenti scrolling karena masih penasaran dengan informasi berikutnya.']];
+const A1=['Membuka media sosial tanpa tujuan yang jelas.','Berniat scrolling sebentar, tetapi akhirnya jauh lebih lama.','Terus mencari berita atau informasi negatif karena penasaran.','Membaca komentar atau mencari video lanjutan dari berita yang sama.','Sulit berhenti meskipun sudah mendapatkan informasi yang dicari.','Menunda pekerjaan, belajar, atau istirahat karena scrolling.'];
+const A2=[['Kamu melihat satu berita kecelakaan, membaca informasinya, lalu kembali belajar.',0],['Kamu terus mencari video kronologi kecelakaan, membaca komentar, dan mengikuti perkembangan meskipun informasi utama sudah diperoleh.',1],['Kamu menonton video hiburan selama 20 menit sesuai waktu yang direncanakan.',0],['Kamu terus mengikuti berbagai berita negatif hingga waktu tidur tertunda dan sulit berhenti.',1]];
+const TR=['Rasa penasaran terhadap suatu berita','Ingin refreshing setelah belajar atau bekerja','Merasa puas setelah memperoleh informasi','Konten serupa terus muncul di beranda','Bosan atau tidak tahu harus melakukan apa','Kebiasaan membuka aplikasi secara otomatis'];
+const EV=['Saya mampu mengenali situasi yang memicu keinginan scrolling.','Saya mampu menyadari alasan ketika ingin terus mencari informasi negatif.','Saya mampu memantau kebiasaan penggunaan media sosial.','Saya mampu menentukan target penggunaan media sosial yang realistis.','Saya mampu berhenti scrolling ketika sudah mencapai batas yang direncanakan.','Saya mampu kembali fokus pada aktivitas yang menjadi prioritas.'];
+const row=n=>`<tr>${'<td><input aria-label="kolom"></td>'.repeat(n)}</tr>`;
+q('#main').innerHTML=
+`<div id="mulai" class="sec" style="border:0"><div class="wrap"><h2>Sebelum kita mulai…</h2>
+<p class="sub">Pernah nggak, kamu membuka TikTok hanya karena ingin melihat satu atau dua video, tetapi tiba-tiba sudah satu jam berlalu? Awalnya cuma ingin hiburan sebentar. Eh, malah berakhir menonton video kecelakaan, membaca berita kriminal, mengikuti konflik yang sedang ramai, sampai mencari tahu kronologi kejadian yang sebenarnya.</p>
+<div class="card"><h3 style="margin-top:0">Let’s check! Seberapa relate pengalaman ini denganmu?</h3><p class="sub">Jawab sesuai pengalamanmu. Tidak ada jawaban benar atau salah.</p><div id="quiz">${quiz.map(x=>`<p class="q">${x[0]}</p>${chips(['Sering banget','Kadang-kadang','Jarang','Tidak pernah'])}`).join('')}</div><p class="fb" id="qfb" aria-live="polite"></p></div>
+<details><summary>Kisah Nara: “Cuma Lima Menit”</summary><ul class="tl"><li><b>Minggu, 21.40.</b> Laporan harus dikumpulkan besok jam 08.00. “Istirahat lima menit,” katanya pada diri sendiri.</li><li><b>22.30.</b> Nara pindah ke X untuk mencari informasi yang lebih “pasti”.</li><li><b>23.50.</b> Ia sempat berpikir, “Udahan ah.” Tapi jempolnya tetap menggeser.</li><li><b>01.47.</b> Baterai tinggal 9%. Laporan belum disentuh.</li><li><b>Senin, 06.15.</b> Alarm berbunyi tiga kali sebelum Nara bangun. Ia mengumpulkan laporan 20 menit setelah tenggat.</li></ul><p><b>Kalau kamu pernah jadi Nara, kamu tidak sendirian, dan kamu tidak malas.</b> Yang dialami Nara punya nama: doomscrolling.</p></details>
+<div class="quote">Doomscrolling adalah kebiasaan menelusuri informasi negatif secara terus-menerus melalui media sosial atau newsfeed, meskipun aktivitas tersebut sudah berlangsung lebih lama dari yang direncanakan.</div>
+<p class="sub">Menariknya, doomscrolling tidak selalu terjadi karena kita merasa sedih, takut, atau cemas. Terkadang, justru rasa penasaran yang membuat kita terus melanjutkan scrolling.</p>
+<h3>Kapan kebiasaan ini menjadi masalah?</h3><div class="grid">${card('Tugas jadi tertunda','Niatnya istirahat sebentar, tetapi akhirnya waktu belajar atau bekerja terpakai untuk scrolling.')}${card('Waktu istirahat berkurang','Sudah waktunya tidur, tetapi masih ingin melihat satu video atau berita lagi.')}${card('Sulit memulai aktivitas','Ada pekerjaan yang perlu diselesaikan, tetapi tangan justru kembali membuka media sosial.')}${card('Kehilangan kendali atas waktu','Waktu berlalu tanpa disadari karena terus mengikuti informasi yang muncul di layar.')}</div>
+<div class="quote">Tujuan kita bukan menghilangkan media sosial dari kehidupanmu. Yang ingin kita bangun adalah kemampuan untuk menentukan kapan harus scrolling, kapan harus berhenti, dan kapan perlu kembali fokus pada hal-hal yang penting.</div>
+<h3>What will you gain?</h3><div id="gain">${chips(['Memahami apa itu doomscrolling dan dampaknya','Mengenali situasi, pikiran, dan perasaan pemicu','Mengamati dan mengevaluasi pola penggunaan','Menentukan target yang realistis','Menerapkan strategi pengendalian diri','Membangun kebiasaan digital yang lebih sadar dan sehat'],9)}</div><p class="sub">Ketuk tiap tujuan yang paling kamu inginkan.</p></div></div>`
++sec('m1','Misi 1 · Self-awareness','Understand Your Scroll','Your first mission: understand what happens before, during, and after you scroll.',
+`<h3>Activity 1. Digital Reality Check</h3><p class="sub">Let’s be honest! Seberapa sering kamu melakukan hal-hal berikut? Ini self-check reflektif, bukan alat diagnosis.</p>${A1.map(t=>`<p class="q">${t}</p>${chips(L4)}`).join('')}<p class="q">Tuliskan satu hal yang paling kamu sadari:</p>${ta('Yang paling kusadari…')}
+<h3>Activity 2. Is it just scrolling or doomscrolling?</h3>${A2.map(([t,a])=>`<div class="card" data-a="${a}"><p style="margin:0 0 4px">${t}</p>${chips(['Scrolling biasa','Pola yang mengarah pada doomscrolling'])}<span class="fb"></span></div>`).join('')}<p class="sub">Ingat: pertimbangkan pola berulang, kesulitan berhenti, jenis konten, dan dampaknya. Satu kejadian saja tidak cukup untuk memberi label.</p>
+<h3>Activity 3. Why do I keep scrolling?</h3><div class="grid">${card('Curiosity','“Aku harus tahu kelanjutannya!” Informasi yang belum lengkap memunculkan dorongan mencari tahu lebih banyak.')}${card('Need for Refreshing','“Aku cuma mau istirahat sebentar.” Media sosial terasa mudah diakses ketika kita lelah.')}${card('Information Satisfaction','“Akhirnya aku tahu apa yang terjadi!” Rasa lega membuat kita mengulangi perilaku itu.')}${card('Algorithm Recommendation','“Kok muncul video serupa lagi?” Platform menghadirkan konten sejenis dari aktivitasmu.')}</div>
+<p class="q">Which one is your trigger? Pilih maksimal tiga.</p><div id="trg">${chips(TR,3)}</div>
+<h3>Activity 4. Decode your scrolling cycle</h3><p class="sub">Ingat satu pengalaman ketika kamu scrolling lebih lama dari yang direncanakan, lalu isi tiap bagian.</p><div class="sorc" id="sorc">${[['S · Stimulus','Apa yang terjadi sebelum kamu membuka media sosial?'],['O · Organism','Apa yang kamu pikirkan atau rasakan?'],['C · Consequence','Apa dampak langsung dan setelahnya?'],['R · Response','Apa yang kamu lakukan di media sosial?']].map(([a,b])=>`<div class="card"><b>${a}</b><br><small>${b}</small>${ta('Tulis di sini')}</div>`).join('')}</div><p><button class="btn s" id="spin">Putar siklusnya</button></p><p class="sub"><b>Your key takeaway:</b> kebiasaan scrolling tidak muncul begitu saja. Ada situasi yang memicu, kondisi internal yang menyertainya, perilaku yang dilakukan, dan konsekuensi yang dapat membuat perilaku itu berulang.</p>
+<h3>End of Mission 1 · My Discovery</h3>${inp('Pemicu scrolling yang paling sering saya alami adalah…')}${inp('Alasan saya terus scrolling biasanya…')}${inp('Hal yang ingin saya pahami lebih jauh adalah…')}`,1)
++sec('m2','Misi 2 · Self-monitoring','Track Your Habit','Your second mission: stop guessing. Start observing.',
+`<h3>Mengapa kita perlu memantau kebiasaan?</h3><p class="sub">Self-monitoring adalah proses mengamati dan mencatat perilaku diri sendiri secara sadar dan terstruktur, supaya kita tahu kapan, apa, dan mengapa kita sering scrolling.</p>
+<h3>My Digital Habit Tracker</h3><p class="sub">Selama 3–7 hari, catat aktivitas scrolling yang ingin kamu evaluasi.</p><div class="scroll"><table id="trk"><thead><tr>${['Tanggal','Aplikasi','Waktu mulai','Durasi rencana','Durasi aktual','Pemicu','Alasan melanjutkan','Dampak'].map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${row(8).repeat(4)}</tbody></table></div><p><button class="btn s" id="addr">Tambah baris</button></p>
+<h3>Goal setting: target yang realistis (SMART)</h3><div class="chips">${['Specific: target harus jelas','Measurable: dapat diukur','Achievable: dapat dicapai','Relevant: sesuai kebutuhan','Time-bound: punya batas waktu'].map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+${['Kebiasaan yang ingin saya ubah','Situasi yang paling sering memicu scrolling','Aktivitas yang ingin saya prioritaskan','Target penggunaan media sosial saya','Periode untuk mencoba target tersebut'].map(inp).join('')}
+<div class="card"><b>Contoh target pribadi:</b> “Saya akan menggunakan TikTok maksimal 20 menit ketika istirahat siang dan tidak membuka TikTok sebelum menyelesaikan satu tugas utama.” <br><small>Jangan langsung menentukan target pengurangan durasi sebelum mengetahui baseline atau kebiasaan awalmu.</small></div>`,1)
++sec('m3','Misi 3 · Self-control','Take Control','Your third mission: you don’t have to follow every urge.',
+`<h3>1. Pause before you scroll</h3><p class="sub">Sebelum membuka media sosial, berhenti sejenak dan tanyakan pada dirimu sendiri:</p>${chips(['Apa yang aku rasakan sekarang?','Apa yang ingin aku lakukan?','Apakah ini penting dan bermanfaat?','Apa alternatif lain yang bisa aku lakukan?'],4)}${ta('Jawaban / refleksi saya')}
+<div class="ring" id="ring"><svg viewBox="0 0 100 100" width="130" height="130"><circle class="bg" cx="50" cy="50" r="46"/><circle class="fg" cx="50" cy="50" r="46"/></svg><b id="cnt">10</b></div><p style="text-align:center"><button class="btn" id="go">Jeda 10 detik</button></p>
+<h3>2. My if–then plan</h3><p class="sub">Buat rencana sederhana untuk mengatasi dorongan scrolling berlebihan.</p>${[1,2,3].map(()=>`<div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:8px"><div>${inp('Jika… (trigger / situasi)')}</div><div>${inp('Maka… (respons saya)')}</div></div>`).join('')}
+<h3>3. The scrolling challenge</h3><p class="sub">Tantang dirimu untuk mengurangi scrolling dan melakukan aktivitas lain yang lebih bermanfaat.</p><div class="grid" style="grid-template-columns:1fr 1fr">${inp('Target (menit/hari)')}${inp('Periode (hari)')}</div>${inp('Aktivitas pengganti 1')}${inp('Aktivitas pengganti 2')}${inp('Aktivitas pengganti 3')}
+<h3>End of Mission 3 · Take action</h3>${inp('Strategi apa yang paling mudah kamu terapkan?')}${inp('Situasi apa yang paling sulit kamu kendalikan?')}${inp('Apa yang akan kamu lakukan ketika kembali scrolling lebih lama dari target?')}`,1)
++sec('m4','Misi 4 · Self-evaluation','Reflect and Reset','Your final mission: notice your progress, learn from setbacks, and keep growing.',
+`<h3>1. Review your progress</h3>${['Apa yang sudah berhasil saya lakukan?','Apa tantangan yang saya hadapi?','Apa yang bisa saya lakukan lebih baik?'].map(x=>`<p class="q">${x}</p>${ta('Refleksi saya')}`).join('')}
+<h3>2. My personal digital agreement</h3><p class="sub">Buat komitmen pribadi untuk menggunakan teknologi secara lebih sehat dan bijak. Saya berkomitmen untuk:</p>${[1,2,3,4].map(i=>inp('Komitmen '+i)).join('')}<div class="grid" style="grid-template-columns:1fr 1fr">${inp('Tanda tangan (nama)')}<input type="date" aria-label="Tanggal"></div>
+<h3>3. Take back your time</h3>${inp('Aktivitas yang ingin saya lakukan 1')}${inp('Aktivitas yang ingin saya lakukan 2')}${inp('Aktivitas yang ingin saya lakukan 3')}<div class="grid" style="grid-template-columns:1fr 1fr">${inp('Target waktu (menit/hari)')}${inp('Periode (hari)')}</div>`,1)
++sec('ev','Evaluasi keberhasilan','My Progress Check','Beri penilaian terhadap kemampuanmu: 1 = belum mampu, 5 = sangat mampu. Isi sebelum dan sesudah modul.',
+`${EV.map((t,i)=>`<div class="card ev"><p style="margin:0">${t}</p><small>Sebelum</small>${chips([1,2,3,4,5],1,'data-k="b"')}<small>Setelah</small>${chips([1,2,3,4,5],1,'data-k="a"')}</div>`).join('')}
+<div class="card bars"><b>Rata-rata skormu</b><br><small>Sebelum</small><div class="b" id="bb"></div><small>Setelah</small><div id="ba"></div><p class="fb" id="dl" aria-live="polite"></p></div>
+<h3>Indikator keberhasilan program</h3><div class="scroll"><table style="min-width:480px">${[['Awareness','Mengenali pemicu scrolling'],['Self-monitoring','Mencatat pola penggunaan'],['Goal setting','Memiliki target SMART'],['Self-control','Menerapkan strategi pengendalian diri'],['Implementation intention','Memiliki rencana jika–maka'],['Self-evaluation','Mengevaluasi kemajuan dan hambatan'],['Functional improvement','Penggunaan media sosial semakin selaras dengan prioritas sehari-hari']].map(r=>`<tr><th>${r[0]}</th><td style="padding:6px">${r[1]}</td></tr>`).join('')}</table></div>`)
++`<section class="sec" id="end"><div class="wrap"><h2>You did it!</h2><p class="sub">You don’t have to quit scrolling. You just have to take back control. Small steps still count: perubahan kecil yang dilakukan secara konsisten dapat menjadi awal dari kebiasaan yang lebih baik.</p>
+<div class="safe"><b>Buku ini tidak cukup jika…</b> kamu punya pikiran untuk menyakiti diri atau merasa hidup tidak ada artinya; mengalami serangan panik, mimpi buruk, atau bayangan berulang dari konten yang kamu tonton; atau sudah beberapa hari hampir tidak bisa sekolah, kuliah, atau bekerja. Hubungi Healing119 di 119 ekstensi 8 atau <a href="https://healing119.id">healing119.id</a> (24 jam, layanan Kementerian Kesehatan), lalu lanjutkan ke tenaga profesional.</div>
+<details><summary>Panduan pelaksanaan untuk fasilitator</summary><p>Sasaran: pelajar SMA, mahasiswa, dewasa muda. 4 sesi, 60–90 menit per sesi. Metode: psikoedukasi, diskusi, refleksi, latihan, self-monitoring. Media: PPT, smartphone, workbook, alat tulis. Evaluasi: pre-assessment, monitoring, post-assessment.</p><p><b>Prinsip:</b> non-judgmental, personalized, realistic, action-oriented, continuous evaluation.</p><p>Modul ini psikoedukasi dan pelatihan regulasi diri, bukan alat diagnosis klinis. Self-check membantu peserta mengenali pola, bukan menetapkan seseorang mengalami doomscrolling berdasarkan skor.</p></details></div></section>`;
+// interaction
+document.addEventListener('click',e=>{const c=e.target.closest('.chip[aria-pressed]');if(!c)return;const g=c.parentElement,m=+g.dataset.max||1,on=c.getAttribute('aria-pressed')=='true';
+if(m==1){qa('.chip',g).forEach(x=>x.setAttribute('aria-pressed','false'));c.setAttribute('aria-pressed','true')}else{if(!on&&qa('[aria-pressed=true]',g).length>=m)return;c.setAttribute('aria-pressed',on?'false':'true')}
+g.dispatchEvent(new Event('change',{bubbles:true}))});
+const sel=g=>qa('.chip',g).findIndex(x=>x.getAttribute('aria-pressed')=='true');
+q('#quiz').addEventListener('change',()=>{const gs=qa('.chips',q('#quiz')),v=gs.map(sel);if(v.includes(-1))return;const s=v.reduce((a,b)=>a+(3-b),0);
+q('#qfb').textContent=(s>=9?'Pengalaman ini sangat dekat denganmu. ':s>=5?'Beberapa bagian terasa relate. ':'Pengalaman ini belum terlalu dekat denganmu. ')+'Ini bukan diagnosis; teruskan ke misi untuk mengenali polamu.'});
+qa('[data-a]').forEach(c=>c.addEventListener('change',()=>{const i=sel(q('.chips',c)),ok=i==+c.dataset.a;q('.fb',c).textContent=ok?'Pas. '+(i?'Polanya berulang dan sulit dihentikan.':'Ada tujuan, ada batasnya.'):'Coba lihat lagi: apakah ada pola berulang, kesulitan berhenti, dan dampak pada aktivitasmu?'}));
+let sp=0,si;q('#spin').onclick=()=>{const n=qa('.card',q('#sorc')),o=[0,1,3,2];if(si){clearInterval(si);si=0;n.forEach(x=>x.classList.remove('on'));return}si=setInterval(()=>{n.forEach(x=>x.classList.remove('on'));n[o[sp++%4]].classList.add('on')},1100)};
+q('#addr').onclick=()=>q('#trk tbody').insertAdjacentHTML('beforeend',row(8));
+q('#go').onclick=()=>{const r=q('#ring'),c=q('#cnt');r.classList.remove('go');void r.offsetWidth;r.classList.add('go');let n=10;c.textContent=n;const t=setInterval(()=>{c.textContent=--n;if(n<=0){clearInterval(t);c.textContent='Selesai'}},1000)};
+const avg=k=>{const v=qa('.ev').map(c=>sel(q(`[data-k=${k}]`,c))+1).filter(x=>x>0);return v.length?v.reduce((a,b)=>a+b)/v.length:0};
+q('#main').addEventListener('change',e=>{if(!e.target.closest('.ev'))return;const b=avg('b'),a=avg('a');q('#bb').style.width=b*20+'%';q('#ba').style.width=a*20+'%';q('#dl').textContent=a&&b?`Rata-rata sebelum ${b.toFixed(1)}, sesudah ${a.toFixed(1)} (selisih ${(a-b>=0?'+':'')+(a-b).toFixed(1)}).`:''});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-fin]');if(!f)return;const l=q(`.nav a[href="#${f.dataset.fin}"]`);const d=l.classList.toggle('done');f.textContent=d?'Misi selesai ✓':'Tandai misi selesai';l.classList.add('pop');setTimeout(()=>l.classList.remove('pop'),600)});
+addEventListener('scroll',()=>{const h=document.documentElement;q('#bar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+</script></body></html>
